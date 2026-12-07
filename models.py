@@ -26,7 +26,6 @@ class GdFeature(Base):
     is_enabled = Column(Boolean, default=True)
     is_gd_feature = Column(Boolean, default=True)
     gd_feature_gameplay_short_code = Column(String)
-    unlock_ftue_step = Column(Integer, default=0)
     gd_feature_description = Column(String, nullable=True)
 
 class GdWidget(Base):
@@ -71,6 +70,8 @@ class GdGameScreenWidgetFeatureMapper(Base):
     linked_goto_gd_game_screen = Column(Integer, ForeignKey("gd_game_screen.id", ondelete="CASCADE"), nullable=True)
     linked_gd_segment = Column(Integer, ForeignKey("gd_segment.id", ondelete="CASCADE"), nullable=True)
     is_non_scrollable = Column(Boolean, default=False)
+    visibility_unlock_level = Column(Integer, default=0)
+    feature_unlock_level = Column(Integer, default=0)
 
 class GdGameflowConfig(Base):
     __tablename__ = "gd_gameflow_config"
@@ -309,7 +310,7 @@ class GdGiveAwayFeatureMapper(Base):
     iap_equivalent_usd = Column(Float, default=0.0)
     is_ad_mob = Column(Boolean, default=False)
     linked_gd_ad_mob = Column(Integer, ForeignKey("gd_ad_mob.id"), nullable=True)
-    linked_gd_give_away = Column(Integer, ForeignKey("gd_give_away.id"), nullable=True)
+    linked_gd_give_away = Column(String(512), nullable=True)
     maximum_draw = Column(Integer, default=1)
 
 # =====================================================================
@@ -848,33 +849,138 @@ class UdUserMission(Base):
     last_completed_at = Column(DateTime, nullable=True)
     last_claimed_at = Column(DateTime, nullable=True)
 
+class GdDailyLoginModule(Base):
+    __tablename__ = "gd_daily_login_module"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_daily_login_module_name = Column(String(255), index=True)
+    is_enabled = Column(Boolean, default=True)
+    is_gd_daily_login_module = Column(Boolean, default=True)
+    linked_gd_feature = Column(Integer, ForeignKey("gd_feature.id", ondelete="CASCADE"), nullable=True)
+    is_daily_login_popup = Column(Boolean, default=True)
+    is_ad_mob = Column(Boolean, default=False)
+    linked_gd_ad_mob = Column(Integer, ForeignKey("gd_ad_mob.id", ondelete="SET NULL"), nullable=True)
+    description = Column(Text, nullable=True)
+
 class GdDailyLoginConfig(Base):
     __tablename__ = "gd_daily_login_config"
-    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
-    gd_daily_login_config_name = Column(String(255), nullable=True)
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_daily_login_config_name = Column(String(255), index=True)
     is_enabled = Column(Boolean, default=True)
     is_gd_daily_login_config = Column(Boolean, default=True)
-    gd_daily_login_config_title = Column(String(255), nullable=True)
-    gd_daily_login_config_start_date = Column(DateTime, nullable=True)
-    gd_daily_login_config_end_date = Column(DateTime, nullable=True)
-    is_segment = Column(Boolean, default=False)
-    linked_gd_segment = Column(Integer, default=0)
+    linked_gd_daily_login_module = Column(Integer, ForeignKey("gd_daily_login_module.id", ondelete="CASCADE"))
+    start_date = Column(DateTime, nullable=True)
+    end_date = Column(DateTime, nullable=True)
 
-class GdDailyLoginGiveAway(Base):
-    __tablename__ = "gd_daily_login_give_away"
-    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
-    gd_daily_login_give_away_name = Column(String(255), nullable=True)
+class GdDailyLoginReward(Base):
+    __tablename__ = "gd_daily_login_reward"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_daily_login_reward_name = Column(String(255), index=True)
     is_enabled = Column(Boolean, default=True)
-    is_gd_daily_login_give_away = Column(Boolean, default=True)
-    linked_gd_daily_login_config = Column(Integer, default=0)
-    linked_gd_give_away = Column(Integer, default=0)
-    probability = Column(Float, default=0.0)
+    is_gd_daily_login_reward = Column(Boolean, default=True)
+    linked_gd_daily_login_config = Column(Integer, ForeignKey("gd_daily_login_config.id", ondelete="CASCADE"))
+    priority = Column(Integer, default=1)
+    linked_gd_give_away_csv = Column(String(512), nullable=True)
 
-class UdUserDailyLogin(Base):
-    __tablename__ = "ud_user_daily_login"
-    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
-    linked_ud_user_master = Column(Integer, nullable=False, index=True)
-    linked_gd_daily_login_config = Column(Integer, default=0)
-    linked_gd_daily_login_give_away = Column(Integer, default=0)
-    linked_gd_give_away = Column(Integer, default=0)
-    claimed_at = Column(DateTime, nullable=True)
+class UdUserDailyLoginReward(Base):
+    __tablename__ = "ud_user_daily_login_reward"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    ud_user_daily_login_reward_name = Column(String(255), nullable=True)
+    is_enabled = Column(Boolean, default=True)
+    is_ud_user_daily_login_reward = Column(Boolean, default=True)
+    linked_ud_user_master = Column(Integer, ForeignKey("ud_user_master.id", ondelete="CASCADE"), index=True)
+    linked_gd_daily_login_config = Column(Integer, ForeignKey("gd_daily_login_config.id", ondelete="CASCADE"))
+    linked_gd_daily_login_reward = Column(Integer, ForeignKey("gd_daily_login_reward.id", ondelete="CASCADE"))
+    priority = Column(Integer, default=1)
+    claimed_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# =====================================================================
+# 13. TOURNAMENT SYSTEM
+# =====================================================================
+
+class GdTournamentModule(Base):
+    __tablename__ = "gd_tournament_module"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_tournament_module_name = Column(String(255), index=True)
+    is_enabled = Column(Boolean, default=True)
+    is_gd_tournament_module = Column(Boolean, default=True)
+    linked_gd_feature = Column(Integer, ForeignKey("gd_feature.id", ondelete="CASCADE"), nullable=True)
+    display_name = Column(String(255), nullable=True)
+    description = Column(Text, nullable=True)
+
+class GdTournamentConfig(Base):
+    __tablename__ = "gd_tournament_config"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_tournament_config_name = Column(String(255), index=True)
+    is_enabled = Column(Boolean, default=True)
+    is_gd_tournament_config = Column(Boolean, default=True)
+    linked_gd_tournament_module = Column(Integer, ForeignKey("gd_tournament_module.id", ondelete="CASCADE"))
+    linked_gd_game_screen = Column(Integer, ForeignKey("gd_game_screen.id", ondelete="CASCADE"), nullable=True)
+    linked_gd_game_screen_for_return = Column(Integer, ForeignKey("gd_game_screen.id", ondelete="CASCADE"), nullable=True)
+    entry_currency_id = Column(Integer, ForeignKey("gd_game_currency.id", ondelete="CASCADE"), nullable=True)
+    entry_fee_amount = Column(Integer, default=0)
+    is_tournament_ad = Column(Boolean, default=False)
+    linked_gd_ad_mob = Column(Integer, ForeignKey("gd_ad_mob.id", ondelete="SET NULL"), nullable=True)
+    unlock_level = Column(Integer, default=1)
+    is_repeatable = Column(Boolean, default=True)
+    display_image_url = Column(String(512), nullable=True)
+    start_date = Column(DateTime, nullable=True)
+    end_date = Column(DateTime, nullable=True)
+
+class GdTournamentMatch(Base):
+    __tablename__ = "gd_tournament_match"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_tournament_match_name = Column(String(255), index=True)
+    is_enabled = Column(Boolean, default=True)
+    is_gd_tournament_match = Column(Boolean, default=True)
+    linked_gd_tournament_config = Column(Integer, ForeignKey("gd_tournament_config.id", ondelete="CASCADE"))
+    match_priority = Column(Integer, default=1)
+    match_title = Column(String(255), nullable=True)
+    chance_per_user = Column(Integer, default=3)
+    time_per_chance = Column(Float, default=30.0)
+    linked_gd_plotted_stone_config_csv = Column(String(512), nullable=True)
+    linked_gd_surface = Column(Integer, ForeignKey("gd_surface.id", ondelete="CASCADE"), nullable=True)
+    linked_gd_environment = Column(Integer, ForeignKey("gd_environment.id", ondelete="CASCADE"), nullable=True)
+    linked_gd_give_away_for_win = Column(String(512), nullable=True)
+    linked_gd_give_away_for_loose = Column(String(512), nullable=True)
+
+class GdBotToTournamentMatchMapper(Base):
+    __tablename__ = "gd_bot_to_tournament_match_mapper"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_bot_to_tournament_match_mapper_name = Column(String(255), index=True)
+    is_enabled = Column(Boolean, default=True)
+    is_gd_bot_to_tournament_match_mapper = Column(Boolean, default=True)
+    linked_gd_tournament_match = Column(Integer, ForeignKey("gd_tournament_match.id", ondelete="CASCADE"))
+    linked_gd_bot_profile = Column(Integer, ForeignKey("gd_bot_profile.id", ondelete="CASCADE"))
+    probability = Column(Float, default=1.0)
+
+class UdUserTournament(Base):
+    __tablename__ = "ud_user_tournament"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    ud_user_tournament_name = Column(String(255), nullable=True)
+    is_enabled = Column(Boolean, default=True)
+    is_ud_user_tournament = Column(Boolean, default=True)
+    linked_ud_user_master = Column(Integer, ForeignKey("ud_user_master.id", ondelete="CASCADE"), index=True)
+    linked_gd_tournament_config = Column(Integer, ForeignKey("gd_tournament_config.id", ondelete="CASCADE"))
+    current_priority = Column(Integer, default=1)
+    status = Column(String(50), default="IN_PROGRESS")
+    entry_fee_paid = Column(Boolean, default=True)
+    bracket_state_json = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    completed_at = Column(DateTime, nullable=True)
+
+class UdUserTournamentMatches(Base):
+    __tablename__ = "ud_user_tournament_matches"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    ud_user_tournament_matches_name = Column(String(255), nullable=True)
+    is_enabled = Column(Boolean, default=True)
+    is_ud_user_tournament_matches = Column(Boolean, default=True)
+    linked_ud_user_tournament = Column(Integer, ForeignKey("ud_user_tournament.id", ondelete="CASCADE"))
+    linked_ud_user_master = Column(Integer, ForeignKey("ud_user_master.id", ondelete="CASCADE"), index=True)
+    match_priority = Column(Integer, default=1)
+    opponent_bot_id = Column(Integer, ForeignKey("gd_bot_profile.id", ondelete="CASCADE"))
+    user_score = Column(Integer, default=0)
+    opponent_score = Column(Integer, default=0)
+    is_win = Column(Boolean, default=False)
+    time_taken_seconds = Column(Float, default=0.0)
+    match_snapshot_csv = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)

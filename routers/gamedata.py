@@ -239,6 +239,9 @@ def create_table_data(
                 else:
                     clean_item[k] = v
             
+            if clean_item.get("id") == 0 or clean_item.get("id") == "0":
+                del clean_item["id"]
+
             if table_name == "ud_user_master" and "id" not in clean_item:
                 import random
                 while True:
@@ -246,6 +249,18 @@ def create_table_data(
                     if not db.query(models.UdUserMaster).filter(models.UdUserMaster.id == candidate_id).first():
                         clean_item["id"] = candidate_id
                         break
+
+            if "id" not in clean_item and table_name in (
+                "gd_tournament_module", "gd_tournament_config", "gd_tournament_match",
+                "gd_bot_to_tournament_match_mapper", "ud_user_tournament", "ud_user_tournament_matches",
+                "gd_daily_login_module", "gd_daily_login_config", "gd_daily_login_reward", "ud_user_daily_login_reward"
+            ):
+                dialect = db.bind.dialect.name if db.bind else "mysql"
+                if "mysql" in dialect:
+                    db.execute(text("INSERT INTO global_id_sequence VALUES (NULL)"))
+                    clean_item["id"] = int(db.execute(text("SELECT LAST_INSERT_ID()")).scalar())
+                elif "postgres" in dialect:
+                    clean_item["id"] = int(db.execute(text("SELECT nextval('global_game_data_id_seq')")).scalar())
 
             record = model_cls(**clean_item)
             db.add(record)

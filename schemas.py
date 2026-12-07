@@ -12,7 +12,6 @@ class GdFeatureBase(BaseModel):
     gd_feature_backend_short_code: Optional[str] = None
     gd_feature_gameplay_short_code: Optional[str] = None
     gd_feature_description: Optional[str] = None
-    unlock_ftue_step: Optional[int] = 0
 
 class GdFeatureCreate(GdFeatureBase):
     pass
@@ -99,6 +98,8 @@ class GdGameScreenWidgetFeatureMapperBase(BaseModel):
     linked_goto_gd_game_screen: Optional[int] = None
     linked_gd_segment: Optional[int] = None
     is_non_scrollable: Optional[bool] = False
+    visibility_unlock_level: Optional[int] = 0
+    feature_unlock_level: Optional[int] = 0
 
 class GdGameScreenWidgetFeatureMapperCreate(GdGameScreenWidgetFeatureMapperBase):
     pass
@@ -740,7 +741,7 @@ class GdGiveAwayFeatureMapperBase(BaseModel):
     iap_equivalent_inr: Optional[float] = 0.0
     is_ad_mob: Optional[bool] = False
     linked_gd_ad_mob: Optional[int] = None
-    linked_gd_give_away: Optional[int] = None
+    linked_gd_give_away: Optional[str] = None
     maximum_draw: Optional[int] = 1
 
 class GdGiveAwayFeatureMapperCreate(GdGiveAwayFeatureMapperBase):
