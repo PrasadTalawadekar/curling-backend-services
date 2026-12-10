@@ -12,7 +12,6 @@ class GdFeatureBase(BaseModel):
     gd_feature_backend_short_code: Optional[str] = None
     gd_feature_gameplay_short_code: Optional[str] = None
     gd_feature_description: Optional[str] = None
-    unlock_ftue_step: Optional[int] = 0
 
 class GdFeatureCreate(GdFeatureBase):
     pass
@@ -99,6 +98,8 @@ class GdGameScreenWidgetFeatureMapperBase(BaseModel):
     linked_goto_gd_game_screen: Optional[int] = None
     linked_gd_segment: Optional[int] = None
     is_non_scrollable: Optional[bool] = False
+    visibility_unlock_level: Optional[int] = 0
+    feature_unlock_level: Optional[int] = 0
 
 class GdGameScreenWidgetFeatureMapperCreate(GdGameScreenWidgetFeatureMapperBase):
     pass
@@ -342,6 +343,8 @@ class GdMaterialBase(BaseModel):
     gd_material_base_colour_hex: Optional[str] = None
     gd_material_metallic: Optional[float] = 0.0
     gd_material_roughness: Optional[float] = 0.0
+    is_asset: Optional[bool] = False
+    gd_material_asset: Optional[str] = None
 
 class GdMaterialCreate(GdMaterialBase):
     pass
@@ -740,7 +743,7 @@ class GdGiveAwayFeatureMapperBase(BaseModel):
     iap_equivalent_inr: Optional[float] = 0.0
     is_ad_mob: Optional[bool] = False
     linked_gd_ad_mob: Optional[int] = None
-    linked_gd_give_away: Optional[int] = None
+    linked_gd_give_away: Optional[str] = None
     maximum_draw: Optional[int] = 1
 
 class GdGiveAwayFeatureMapperCreate(GdGiveAwayFeatureMapperBase):
@@ -841,6 +844,8 @@ class GdLeaderboardBase(BaseModel):
     is_gd_leaderboard: Optional[bool] = True
     gd_leaderboard_title: Optional[str] = None
     linked_gd_currency: Optional[int] = None
+    linked_gd_feature: Optional[int] = None
+    linked_gd_feature_rewards: Optional[int] = None
     gd_leaderboard_start_level: Optional[int] = 0
     gd_leaderboard_end_level: Optional[int] = 0
     gd_leaderboard_start_time: Optional[datetime] = None

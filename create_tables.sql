@@ -199,6 +199,8 @@ CREATE TABLE gd_material (
 	gd_material_base_colour_hex VARCHAR, 
 	gd_material_metallic FLOAT, 
 	gd_material_roughness FLOAT, 
+	is_asset BOOLEAN DEFAULT FALSE, 
+	gd_material_asset VARCHAR, 
 	PRIMARY KEY (id)
 )
 
