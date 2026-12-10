@@ -93,7 +93,8 @@ def main(csv_dir: str = None):
         # Material
         c = seed_table(db, models.GdMaterial, os.path.join(csv_dir, "gd_material.csv"), {
             "gd_material_name": str, "is_enabled": bool, "is_gd_material": bool,
-            "gd_material_base_colour_hex": str, "gd_material_metallic": float, "gd_material_roughness": float
+            "gd_material_base_colour_hex": str, "gd_material_metallic": float, "gd_material_roughness": float,
+            "is_asset": bool, "gd_material_asset": str
         })
         print(f"  [+] gd_material           : {c:3d} rows")
 

@@ -115,6 +115,8 @@ class GdMaterial(Base):
     gd_material_base_colour_hex = Column(String)
     gd_material_metallic = Column(Float, default=0.0)
     gd_material_roughness = Column(Float, default=0.0)
+    is_asset = Column(Boolean, default=False)
+    gd_material_asset = Column(String, nullable=True)
 
 class GdRockAsset(Base):
     __tablename__ = "gd_rock_asset"
@@ -475,6 +477,8 @@ class GdLeaderboard(Base):
     is_gd_leaderboard = Column(Boolean, default=True)
     gd_leaderboard_title = Column(String)
     linked_gd_currency = Column(Integer, ForeignKey("gd_game_currency.id", ondelete="CASCADE"), nullable=True)
+    linked_gd_feature = Column(Integer, ForeignKey("gd_feature.id", ondelete="SET NULL"), nullable=True)
+    linked_gd_feature_rewards = Column(Integer, ForeignKey("gd_feature.id", ondelete="SET NULL"), nullable=True)
     gd_leaderboard_start_level = Column(Integer, default=0)
     gd_leaderboard_end_level = Column(Integer, default=0)
     gd_leaderboard_start_time = Column(DateTime, nullable=True)

@@ -362,6 +362,8 @@ CREATE TABLE IF NOT EXISTS gd_material (
 	gd_material_base_colour_hex VARCHAR(255), 
 	gd_material_metallic FLOAT, 
 	gd_material_roughness FLOAT, 
+	is_asset BOOL DEFAULT FALSE, 
+	gd_material_asset VARCHAR(255), 
 	PRIMARY KEY (id)
 );
 

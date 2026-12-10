@@ -343,6 +343,8 @@ class GdMaterialBase(BaseModel):
     gd_material_base_colour_hex: Optional[str] = None
     gd_material_metallic: Optional[float] = 0.0
     gd_material_roughness: Optional[float] = 0.0
+    is_asset: Optional[bool] = False
+    gd_material_asset: Optional[str] = None
 
 class GdMaterialCreate(GdMaterialBase):
     pass
@@ -842,6 +844,8 @@ class GdLeaderboardBase(BaseModel):
     is_gd_leaderboard: Optional[bool] = True
     gd_leaderboard_title: Optional[str] = None
     linked_gd_currency: Optional[int] = None
+    linked_gd_feature: Optional[int] = None
+    linked_gd_feature_rewards: Optional[int] = None
     gd_leaderboard_start_level: Optional[int] = 0
     gd_leaderboard_end_level: Optional[int] = 0
     gd_leaderboard_start_time: Optional[datetime] = None
