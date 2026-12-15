@@ -60,6 +60,7 @@ def get_user_profile_container(user_id: int, db: Session = Depends(get_db)):
     return {
         "user_id": user.id,
         "name": user.ud_user_master_display_name or user.ud_user_master_name,
+        "profile_asset": user.profile_asset,
         "level": 1, # TODO: Dynamic level calculation
         "next_level_xp": 100, # TODO: Dynamic XP logic
     }
