@@ -41,7 +41,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 # ud_* and analysis_* ALWAYS use SessionLocal (curling_db).
 # gd_* routes to GreenSessionLocal (curling_db_green) when X-App-Version matches GD_GREEN_VERSIONS.
 GD_GREEN_DB_NAME = os.getenv("GD_GREEN_DB_NAME", "curling_db_green")
-GD_GREEN_VERSIONS = {v.strip() for v in os.getenv("GD_GREEN_VERSIONS", "1.1.1").split(",") if v.strip()}
+GD_GREEN_VERSIONS = {v.strip() for v in os.getenv("GD_GREEN_VERSIONS", "1.1.1,1.2.0").split(",") if v.strip()}
 
 if "sqlite" not in DATABASE_URL and GD_GREEN_DB_NAME:
     green_url = engine.url.set(database=GD_GREEN_DB_NAME)
