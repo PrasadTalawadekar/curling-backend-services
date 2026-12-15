@@ -632,6 +632,7 @@ class UdUserMaster(Base):
     ud_user_master_facebook_id = Column(String, nullable=True)
     ud_user_master_ftue_step = Column(Integer, default=0)
     is_banned = Column(Boolean, default=False)
+    profile_asset = Column(String(255), nullable=True)
 
 class UdUserWallet(Base):
     __tablename__ = "ud_user_wallet"
