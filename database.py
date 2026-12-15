@@ -37,7 +37,27 @@ connect_args = {"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
 engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+# Blue-Green Game Data (gd_*) routing:
+# ud_* and analysis_* ALWAYS use SessionLocal (curling_db).
+# gd_* routes to GreenSessionLocal (curling_db_green) when X-App-Version matches GD_GREEN_VERSIONS.
+GD_GREEN_DB_NAME = os.getenv("GD_GREEN_DB_NAME", "curling_db_green")
+GD_GREEN_VERSIONS = {v.strip() for v in os.getenv("GD_GREEN_VERSIONS", "1.1.1").split(",") if v.strip()}
+
+if "sqlite" not in DATABASE_URL and GD_GREEN_DB_NAME:
+    green_url = engine.url.set(database=GD_GREEN_DB_NAME)
+    green_engine = create_engine(green_url, connect_args=connect_args, pool_pre_ping=True)
+    GreenSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=green_engine)
+else:
+    green_engine = engine
+    GreenSessionLocal = SessionLocal
+
 Base = declarative_base()
+
+def is_green_request(request) -> bool:
+    if request is None:
+        return False
+    ver = (request.headers.get("x-app-version") or request.query_params.get("app_version") or "").strip()
+    return ver in GD_GREEN_VERSIONS
 
 def get_db():
     db = SessionLocal()
