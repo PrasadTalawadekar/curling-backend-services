@@ -92,11 +92,7 @@ def get_table_data(
 
     # Blue-Green routing: gd_* reads from curling_db_green when X-App-Version matches GD_GREEN_VERSIONS;
     # ud_* and analysis_* ALWAYS read/write from curling_db.
-    green_db = None
-    active_db = db
-    if table_name.startswith("gd_") and database.is_green_request(request):
-        green_db = database.GreenSessionLocal()
-        active_db = green_db
+    schema_prefix = f"`{database.GD_GREEN_DB_NAME}`." if (table_name.startswith("gd_") and database.is_green_request(request)) else ""
 
     try:
         params = dict(request.query_params)
@@ -174,7 +170,7 @@ def get_table_data(
             if cols:
                 select_cols = ", ".join([f"`{c}`" for c in cols])
 
-        sql = f"SELECT {select_cols} FROM `{table_name}`"
+        sql = f"SELECT {select_cols} FROM {schema_prefix}`{table_name}`"
         if where_clauses:
             sql += " WHERE " + " AND ".join(where_clauses)
             
@@ -194,7 +190,7 @@ def get_table_data(
         if 'offset' in params and params['offset'].isdigit():
             sql += f" OFFSET {int(params['offset'])}"
 
-        result = active_db.execute(text(sql), sql_params)
+        result = db.execute(text(sql), sql_params)
         columns = result.keys()
         rows = result.fetchall()
 
@@ -214,11 +210,8 @@ def get_table_data(
             
         return output
     except Exception as e:
-        active_db.rollback()
+        db.rollback()
         raise HTTPException(status_code=500, detail=str(e))
-    finally:
-        if green_db is not None:
-            green_db.close()
 
 @router.post("/{table_name}")
 def create_table_data(
