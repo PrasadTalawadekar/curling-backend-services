@@ -989,3 +989,47 @@ class UdUserTournamentMatches(Base):
     time_taken_seconds = Column(Float, default=0.0)
     match_snapshot_csv = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+
+class GdChallengeMapModule(Base):
+    __tablename__ = "gd_challenge_map_module"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_challenge_map_module_name = Column(String(255), unique=True, index=True)
+    is_enabled = Column(Boolean, default=True)
+    is_gd_challenge_map_module = Column(Boolean, default=True)
+    linked_gd_game_feature = Column(Integer, nullable=True)
+
+
+class GdChallengeMapConfig(Base):
+    __tablename__ = "gd_challenge_map_config"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_challenge_map_config_name = Column(String(255), unique=True, index=True)
+    is_enabled = Column(Boolean, default=True)
+    is_gd_challenge_map_config = Column(Boolean, default=True)
+    linked_gd_challenge_map_module = Column(Integer, nullable=True)
+    linked_gd_game_screen = Column(Integer, nullable=True)
+    linked_gd_game_screen_for_return = Column(Integer, nullable=True)
+    display_image_url = Column(String(512), nullable=True)
+
+
+class GdChallengeMap(Base):
+    __tablename__ = "gd_challenge_map"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    gd_challenge_map_name = Column(String(255), unique=True, index=True)
+    is_enabled = Column(Boolean, default=True)
+    is_gd_challenge_map = Column(Boolean, default=True)
+    linked_gd_challenge_map_config = Column(Integer, nullable=True)
+    row_index = Column(Integer, default=0)
+    col_index = Column(Integer, default=0)
+    linked_gd_challenge = Column(Integer, nullable=True)
+    linked_gd_giveaway = Column(Integer, nullable=True)
+    linked_challenge_map_for_connection = Column(Integer, nullable=True)
+
+
+class UdUserChallengeMapNode(Base):
+    __tablename__ = "ud_user_challenge_map_node"
+    id = Column(Integer, global_id_seq, primary_key=True, index=True)
+    linked_ud_user_master = Column(Integer, ForeignKey("ud_user_master.id", ondelete="CASCADE"), index=True)
+    linked_gd_challenge_map = Column(Integer, index=True)
+    is_claimed = Column(Boolean, default=True)
+    claimed_at = Column(DateTime, default=datetime.datetime.utcnow)
